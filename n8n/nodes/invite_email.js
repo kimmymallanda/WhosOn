@@ -12,6 +12,7 @@ const firstName = (name) => String(name || '').trim().split(/\s+/)[0] || 'there'
 const TAGLINE = 'The premier sports scheduling agent. No more back-and-forth to confirm who can play.';
 // SITE_URL: set it once the website is hosted; the logo and footer then link to it.
 const SITE_URL = '';
+const SUPPORT_EMAIL = 'tenniscaptainagent@gmail.com';
 
 // o: { preheader, heading, facts?: [[label, value]], body: html, button?: [label, url], small?: html }. Callers escape body and small.
 function layout(o) {
@@ -30,7 +31,7 @@ function layout(o) {
     + (o.after || '')
     + (o.button ? '<p style="margin:22px 0"><a href="' + esc(o.button[1]) + '" style="display:inline-block;background:#d7ef3f;color:#17251d;text-decoration:none;padding:13px 24px;border-radius:10px;font-weight:700">' + esc(o.button[0]) + '</a></p>' : '')
     + (o.small ? '<p style="color:#55645a;font-size:13px;margin:18px 0 0">' + o.small + '</p>' : '')
-    + '</td></tr><tr><td style="padding:16px 28px;background:#f4f7f1;color:#55645a;font-size:12px">' + link('<b>WhosOn</b>') + ' &middot; Less chasing, more playing.</td></tr>'
+    + '</td></tr><tr><td style="padding:16px 28px;background:#f4f7f1;color:#55645a;font-size:12px">' + link('<b>WhosOn</b>') + ' &middot; Less chasing, more playing.<div style="margin-top:6px">Help or support: <a href="mailto:' + SUPPORT_EMAIL + '" style="color:#1f5d46">' + SUPPORT_EMAIL + '</a></div></td></tr>'
     + '</table></td></tr></table>';
 }
 

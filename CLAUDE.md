@@ -96,6 +96,8 @@ n8n Cloud cannot run the Python modules, so the rules and time-fit logic also ex
 - **Captain's rule:** after each match the captain emails the agent a photo of the signed paper scorecard or a screenshot of ALTA's scorecard page.
 - n8n **WhosOn Match - Read scorecards** (hourly, unpublished; Claude Sonnet reads the image, code checks it, the captain replies CONFIRM). Table **WhosOn match results** (our players only; only `status = confirmed` counts). JPG/PNG only, not PDF or HEIC. Logic: `n8n/src/scorecard_core.js`, `tests/test_scorecard.py`. Test image: `demo/make_sample_scorecard.py`.
 
+- **Captain's rule (Nov 29):** every communication shows the help address tenniscaptainagent@gmail.com. `layout()` has it (`SUPPORT_EMAIL`), as do the web pages. In n8n it is appended in each Gmail node's message (text added there, not in the Code nodes); if you re-paste a Code node built from the new `layout()`, remove it from that Gmail node or it shows twice. Nothing alerts the user to help requests: that inbox must be checked.
+
 ## Mixed Doubles and test modes
 - **ALTA Mixed (captain's rule):** 5 lines, each 1 man and 1 woman. Roster needs a Gender column (Setup 3 reads it into **WhosOn team players**). `draftLineup(..., mixed)` handles it; `src/planner.py` and the rules checker do not yet.
 - `TEST_MODE` is **true** in Weekly A, Weekly B ("Who is on": digest goes to the tester) and Setup 5. It is **false** in Setup 4 (schedule must match the league). Do not turn the others off without the user's approval.
