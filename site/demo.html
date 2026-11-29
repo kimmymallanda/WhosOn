@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhosOn: a week in 9 steps</title>
+<meta name="description" content="See how WhosOn works for a tennis captain and players. It all happens by email: no app to download.">
+<style>
+  :root { --bg:#eef2ea; --card:#fff; --ink:#17251d; --muted:#55645a; --accent:#1f5d46; --ball:#d7ef3f; --line:#dde3d8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  header { background:var(--accent); color:#fff; padding:22px 16px; border-bottom:5px solid var(--ball); text-align:center; }
+  header a { color:#fff; text-decoration:none; font-size:24px; font-weight:800; }
+  header p { margin:4px 0 0; color:var(--ball); font-size:14px; }
+  main { max-width:900px; margin:0 auto; padding:20px 16px 48px; }
+  h1 { font-size:clamp(24px, 5vw, 34px); line-height:1.2; margin:6px 0; text-align:center; }
+  .sub { text-align:center; color:var(--muted); margin:0 0 18px; }
+  .days { display:flex; gap:6px; margin:0 0 14px; padding:0; list-style:none; }
+  .days li { flex:1; }
+  .days button { width:100%; height:12px; padding:0; border:0; border-radius:9px; background:#cfd8cb; cursor:pointer; }
+  .days button.done { background:var(--accent); }
+  .days button.now { background:var(--ball); box-shadow:0 0 0 2px var(--accent); }
+  .when { display:inline-block; background:var(--accent); color:#fff; border-radius:99px; padding:3px 14px; font-size:13px; font-weight:700; }
+  h2 { margin:10px 0 4px; font-size:22px; min-height:1.4em; }
+  .what { margin:0 0 16px; color:var(--muted); min-height:3em; }
+  .stage { display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; position:relative; }
+  .who { background:var(--card); border:2px solid var(--line); border-radius:16px; padding:14px 8px; text-align:center; transition:border-color .3s, box-shadow .3s, opacity .3s; opacity:.55; }
+  .who.on { opacity:1; border-color:var(--accent); box-shadow:0 8px 24px rgba(31,93,70,.18); }
+  .who .icon { font-size:34px; }
+  .who b { display:block; }
+  .who small { color:var(--muted); display:block; line-height:1.35; }
+  .track { position:relative; height:58px; margin:6px 0; }
+  .env { position:absolute; top:10px; left:16.6%; transform:translateX(-50%); background:var(--ball); border-radius:99px; padding:6px 14px; font-weight:700; font-size:14px; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,.15); transition:left 1.4s ease-in-out; }
+  .env.web { background:#e2e8fb; }
+  .mail { background:var(--card); border-radius:16px; border:1px solid var(--line); overflow:hidden; min-height:210px; }
+  .mail .head { background:#f4f7f1; padding:10px 16px; font-size:14px; color:var(--muted); border-bottom:1px solid var(--line); }
+  .mail .head strong { color:var(--ink); display:block; font-size:15px; }
+  .mail .body { padding:14px 16px; }
+  .mail .body p { margin:0 0 8px; }
+  .row { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid #e4e9e0; }
+  .chip { border-radius:99px; padding:1px 11px; font-size:13px; font-weight:700; white-space:nowrap; align-self:center; }
+  .in { background:#d9f2e1; } .out { background:#fbe0dc; } .if { background:#fff0c2; } .ask { background:#e2e8fb; }
+  .btn { display:inline-block; background:var(--ball); border-radius:10px; padding:7px 16px; font-weight:700; margin-right:8px; }
+  .controls { display:flex; justify-content:center; gap:10px; margin:16px 0; }
+  .controls button { font:inherit; font-weight:700; border:2px solid var(--accent); background:var(--card); color:var(--accent); border-radius:10px; padding:9px 18px; cursor:pointer; }
+  .controls .play { background:var(--ball); border-color:var(--ball); color:var(--ink); }
+  :focus-visible { outline:3px solid #1e3a8a; outline-offset:2px; }
+  .facts { display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); margin-top:26px; }
+  .facts div { background:var(--card); border-radius:14px; padding:14px 16px; }
+  .facts ul { margin:6px 0 0; padding-left:18px; }
+  footer { text-align:center; color:var(--muted); font-size:13px; margin-top:24px; }
+  @media (max-width:520px) { .who small { display:none; } .env { font-size:12px; padding:5px 9px; } }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <a href="index.html">🎾 WhosOn</a>
+  <p>The premier sports scheduling agent. No more back-and-forth to confirm who can play.</p>
+</header>
+<main>
+  <h1>How a week with WhosOn works</h1>
+  <p class="sub"><b>It all runs on ordinary email.</b> No app to download and no group text. A made-up ALTA team is shown.</p>
+
+  <ol class="days" id="days" aria-label="Steps"></ol>
+  <section aria-live="polite">
+    <span class="when" id="when"></span>
+    <h2 id="title"></h2>
+    <p class="what" id="what"></p>
+  </section>
+
+  <div class="stage">
+    <div class="who" id="captain"><div class="icon" aria-hidden="true">🧢</div><b>You, the captain</b><small>Decide the lineup</small></div>
+    <div class="who" id="agent"><div class="icon" aria-hidden="true">🤖</div><b>WhosOn</b><small>Asks, reads and sorts</small></div>
+    <div class="who" id="players"><div class="icon" aria-hidden="true">🎾</div><b>Your players</b><small>Just reply to email</small></div>
+  </div>
+  <div class="track" aria-hidden="true"><span class="env" id="env"></span></div>
+
+  <div class="mail">
+    <div class="head"><strong id="subject"></strong><span id="route"></span></div>
+    <div class="body" id="body"></div>
+  </div>
+
+  <div class="controls">
+    <button type="button" id="back">← Back</button>
+    <button type="button" class="play" id="play">▶ Play</button>
+    <button type="button" id="next">Next →</button>
+  </div>
+
+  <div class="facts">
+    <div><b>What you do as captain</b><ul><li>Once: upload your roster and schedule, and approve the player intro email.</li><li>Each week: read one summary and decide the lineup.</li><li>Copy it into ALTA yourself.</li><li>After the match: email a photo of the scorecard.</li></ul></div>
+    <div><b>What your players do</b><ul><li>Reply to an email in their own words.</li><li>If plans change, email WhosOn.</li><li>Nothing to install or sign up for.</li></ul></div>
+    <div><b>What WhosOn never does</b><ul><li>Log in to ALTA or publish your lineup.</li><li>Choose your final lineup for you.</li></ul></div>
+  </div>
+
+  <footer>
+    <p>WhosOn is still in testing. Independent volunteer project, not affiliated with or endorsed by ALTA.<br>
+    Help or support: <a href="mailto:tenniscaptainagent@gmail.com">tenniscaptainagent@gmail.com</a></p>
+  </footer>
+</main>
+<script>
+  // Fixed, made-up content only. Positions: captain, agent, players.
+  const X = { captain: '16.6%', agent: '50%', players: '83.4%' };
+  const row = (left, chip, kind) => `<div class="row"><span>${left}</span><span class="chip ${kind}">${chip}</span></div>`;
+  const STEPS = [
+    { when: 'Once, before the season', title: 'Set up your team', from: 'captain', to: 'agent', env: '📋 Roster + schedule',
+      what: 'You upload your roster with email addresses and your schedule. When you approve, each player gets an email explaining how it works.',
+      subject: 'Your team is on WhosOn', route: 'WhosOn → every player', body: '<p>Your captain has set up WhosOn for your team.</p><p>When asked if you can play, <b>just reply in your own words.</b></p>' },
+    { when: 'Monday 9 AM', title: 'WhosOn asks every player', from: 'agent', to: 'players', env: '✉️ Can you play?',
+      what: 'Each player gets their own short email. You do not have to send anything.',
+      subject: 'Can you play Sunday?', route: 'WhosOn → each player', body: '<p><b>Are you available to play this Sunday?</b></p><p>Reply to this email in your own words by Wednesday 11:59 PM.</p>' },
+    { when: 'Monday to Wednesday', title: 'Players reply however they like', from: 'players', to: 'agent', env: '↩️ Replies',
+      what: 'WhosOn reads each reply and sorts it. An unclear reply gets one follow-up question, so you never have to chase.',
+      subject: 'Re: Can you play Sunday?', route: 'Players → WhosOn', body: row('“yesss count me in”', 'In', 'in') + row('“can’t, kid has a recital”', 'Out', 'out') + row('“I can, but I leave by 4”', 'In, until 4:00', 'if') + row('“maybe??”', 'Asked a follow-up', 'ask') },
+    { when: 'Thursday 12 AM', title: 'You get one summary', from: 'agent', to: 'captain', env: '📊 Summary + lineup',
+      what: 'One email shows who is in, out, unclear or silent, with a suggested lineup. No alert for every reply.',
+      subject: 'Who’s on for Sunday', route: 'WhosOn → you', body: row('In', '11 players', 'in') + row('Out', '3 players', 'out') + '<p style="margin-top:10px"><b>Suggested lineup (draft)</b><br>1D Alex &amp; Cara · 2D Frank &amp; Eva · 3D Pat &amp; Dina …</p>' },
+    { when: 'Thursday to Saturday', title: 'You decide, then publish on ALTA', from: 'captain', to: 'captain', env: '💻 ALTA website', web: true,
+      what: 'This step is not email. Pick your players on the ALTA site, run Check Lineup and publish. If things change, WhosOn emails you an updated suggestion.',
+      subject: 'Your move on altatennis.org', route: 'You → ALTA website', body: '<p>1. Choose the players for each line.</p><p>2. Press <b>Check Lineup</b>.</p><p>3. Press <b>Publish</b>.</p>' },
+    { when: 'Late drop-out', title: 'A player emails that they are out', from: 'players', to: 'agent', env: '⚠️ I can’t make it',
+      what: 'The player tells WhosOn, not you. WhosOn asks available players who are not in the lineup, and copies you.',
+      subject: 'Can you sub Sunday?', route: 'WhosOn → available players, you copied', body: '<p>Pat: “So sorry, I’m sick. I can’t play.”</p><p>WhosOn: “A spot opened on line 3. <b>Reply yes or no.</b>”</p>' },
+    { when: 'As sub replies arrive', title: 'You pick the substitute', from: 'agent', to: 'captain', env: '🙋 Who can sub',
+      what: 'The Yes button opens a ready-written email; press Send. The sub is confirmed and the others are told the spot is filled. Update ALTA too.',
+      subject: 'Sub replies for line 3', route: 'WhosOn → you', body: row('Susan: “yes I can!”', 'Can play', 'in') + '<p style="margin-top:10px">Replace Pat with Susan and notify the others?</p><span class="btn">Yes</span><span class="btn" style="background:#eceee9">No</span>' },
+    { when: 'After the match', title: 'Send the scorecard', from: 'captain', to: 'agent', env: '📷 Scorecard photo',
+      what: 'Email a photo of the signed card or a screenshot of the ALTA page. This is how WhosOn learns who played where.',
+      subject: 'Our scorecard', route: 'You → WhosOn', body: '<p>📎 scorecard.jpg</p><p>WhosOn replies with what it read, line by line.</p>' },
+    { when: 'Before next week', title: 'Reply CONFIRM', from: 'captain', to: 'agent', env: '✅ CONFIRM',
+      what: 'Confirmed results are used to check next week’s suggestion against ALTA’s movement and sandbagging rules. Then Monday starts again.',
+      subject: 'Re: Check your scorecard', route: 'You → WhosOn', body: '<p><b>CONFIRM</b></p><p>“Thanks. Your match results are saved.”</p>' },
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let at = 0;
+  let timer = null;
+  let flight = null;
+
+  STEPS.forEach((step, i) => {
+    const li = document.createElement('li');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('aria-label', `Step ${i + 1}: ${step.title}`);
+    button.addEventListener('click', () => { stop(); show(i); });
+    li.append(button);
+    $('days').append(li);
+  });
+
+  function show(i) {
+    at = (i + STEPS.length) % STEPS.length;
+    const s = STEPS[at];
+    $('when').textContent = `Step ${at + 1} of ${STEPS.length} · ${s.when}`;
+    $('title').textContent = s.title;
+    $('what').textContent = s.what;
+    $('subject').textContent = s.subject;
+    $('route').textContent = s.route;
+    $('body').innerHTML = s.body;
+    for (const who of ['captain', 'agent', 'players']) $(who).classList.toggle('on', who === s.from || who === s.to);
+    $('days').querySelectorAll('button').forEach((b, n) => { b.className = n === at ? 'now' : n < at ? 'done' : ''; });
+
+    const env = $('env');
+    env.textContent = s.env;
+    env.classList.toggle('web', !!s.web);
+    clearTimeout(flight);
+    env.style.transition = 'none';
+    env.style.left = X[calm ? s.to : s.from];
+    void env.offsetWidth;
+    env.style.transition = '';
+    flight = setTimeout(() => { env.style.left = X[s.to]; }, 250);
+  }
+
+  function stop() {
+    clearInterval(timer);
+    timer = null;
+    $('play').textContent = '▶ Play';
+  }
+  function play() {
+    timer = setInterval(() => show(at + 1), 6000);
+    $('play').textContent = '❚❚ Pause';
+  }
+
+  $('play').addEventListener('click', () => (timer ? stop() : play()));
+  $('next').addEventListener('click', () => { stop(); show(at + 1); });
+  $('back').addEventListener('click', () => { stop(); show(at - 1); });
+
+  show(0);
+  if (!calm) play();
+</script>
+</body>
+</html>
