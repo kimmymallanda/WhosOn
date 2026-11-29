@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhosOn: ask the ALTA rules</title>
+<style>
+  :root { --bg:#f7f8f3; --card:#fff; --ink:#17251d; --muted:#55645a; --accent:#1f6b45; --ball:#d7ef3f; --line:#dde3d8; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  header { background:var(--accent); color:#fff; padding:28px 20px; }
+  .wrap { max-width:720px; margin:0 auto; }
+  .brand { margin:0; font-size:22px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+  header p + p { margin:2px 0 0; font-size:15px; }
+  main { max-width:760px; margin:0 auto; padding:24px 20px 56px; }
+  h1 { font-size:28px; margin:0 0 14px; }
+  textarea { width:100%; min-height:90px; padding:12px 14px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:12px; }
+  button { margin-top:10px; padding:12px 22px; font:inherit; font-weight:700; border:0; border-radius:10px; background:var(--ball); color:var(--ink); cursor:pointer; }
+  button:disabled { opacity:.6; cursor:default; }
+  :focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+  label.test { display:block; margin-top:12px; font-size:15px; color:var(--muted); }
+  .msg { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin-top:16px; }
+  .you { background:#eaf3ee; }
+  .msg b { display:block; font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  .cite { border-left:4px solid var(--accent); padding:4px 0 4px 12px; margin:12px 0 0; font-size:15px; }
+  .why, footer { color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <p class="brand">WhosOn</p>
+    <p>The premier sports scheduling agent. No more back-and-forth to confirm who can play.</p>
+  </div>
+</header>
+<main>
+  <h1>Ask the ALTA rules</h1>
+  <form id="ask">
+    <textarea id="question" maxlength="500" required placeholder="Can a pair move up two lines?" aria-label="Your rules question"></textarea>
+    <button type="submit" id="send">Send</button>
+    <label class="test"><input type="checkbox" id="testMode" checked> Test mode (click "Execute workflow" in n8n before each question)</label>
+  </form>
+  <div id="chat" aria-live="polite"></div>
+  <footer><p>Check the current ALTA rules before relying on an answer. Independent volunteer project, not affiliated with ALTA.</p></footer>
+</main>
+<script>
+  const BASE = 'https://kimmy-mallanda.app.n8n.cloud';
+  const $ = (id) => document.getElementById(id);
+
+  function add(className, label, text) {
+    const box = document.createElement('div');
+    box.className = 'msg ' + className;
+    const who = document.createElement('b');
+    who.textContent = label;
+    const body = document.createElement('div');
+    body.textContent = text;
+    box.append(who, body);
+    $('chat').prepend(box);
+    return { box, body };
+  }
+
+  $('ask').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const message = $('question').value.trim();
+    if (!message) return;
+    const url = BASE + ($('testMode').checked ? '/webhook-test/' : '/webhook/') + 'whoson-rules';
+    $('send').disabled = true;
+    $('chat').replaceChildren();
+    const reply = add('answer', 'WhosOn', 'Looking it up…');
+    add('you', 'You asked', message);
+    $('chat').append(reply.box);
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message }),
+      });
+      if (!response.ok) throw new Error('n8n answered ' + response.status);
+      const data = await response.json();
+      if (typeof data.response !== 'string' || !Array.isArray(data.citation)) throw new Error('The answer was not in the expected shape');
+      reply.body.textContent = data.response;
+      for (const text of data.citation) {
+        const cite = document.createElement('p');
+        cite.className = 'cite';
+        cite.textContent = text;
+        reply.box.append(cite);
+      }
+      if (data.reasoning) {
+        const why = document.createElement('p');
+        why.className = 'why';
+        why.textContent = data.reasoning;
+        reply.box.append(why);
+      }
+    } catch (error) {
+      reply.body.textContent = 'No answer (' + error.message + '). In test mode, click "Execute workflow" in n8n, then send again.';
+    }
+    $('send').disabled = false;
+  });
+</script>
+</body>
+</html>

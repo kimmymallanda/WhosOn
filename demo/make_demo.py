@@ -123,7 +123,8 @@ def phone(d, x, y, w=330, h=610):
 # ------------------------------------------------------------------ scenes (each draws the right-hand visual)
 def scene_title(img, t):
     def f(d):
-        text(d, (780, 300), "WhosOn", 120, GREEN, True, "mm")
+        text(d, (780, 280), "WhosOn", 120, GREEN, True, "mm")
+        text(d, (780, 370), "The premier sports scheduling agent.", 28, INK, True, "mm")
         text(d, (780, 420), "for ALTA adult league captains", 26, MUTED, False, "mm")
         text(d, (780, 470), "Email first.  Captains approve everything.", 22, INK, True, "mm")
     layer(img, f, prog(t, 0.3, 0.8))

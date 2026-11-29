@@ -1,5 +1,7 @@
 # WhosOn
 
+**The premier sports scheduling agent. No more back-and-forth to confirm who can play.**
+
 A co-captain for adult league tennis teams: it texts every player, builds a valid and fair lineup, and finds the sub at 9pm.
 
 Start with `CLAUDE.md` for project context, architecture and the course plan.

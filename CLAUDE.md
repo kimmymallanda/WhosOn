@@ -1,5 +1,7 @@
 # WhosOn
 
+**Tagline (show it wherever the brand appears):** "The premier sports scheduling agent. No more back-and-forth to confirm who can play." n8n emails add it in each Gmail node's message expression, not in the Code nodes.
+
 Course project for the Master Agentic AI Certification (Maven, Nov 2026 – Jan 2027). Pitch Day: Jan 11–12, 2027.
 
 ## What we're building
@@ -78,6 +80,43 @@ n8n Cloud cannot run the Python modules, so the rules and time-fit logic also ex
 - `site/index.html`: flashy front page; the visitor picks ALTA (beta), USTA or Custom League incl. pickleball (both waitlist only, not built). `site/join.html?league=alta|usta|custom`: detail page and email signup.
 - **Messaging priority (captain's call):** the headline benefit is ending the 50-text chase to confirm availability ("Messy replies, sorted"). Lineups and rules are secondary.
 - Signup posts to n8n **WhosOn Website - Beta signup** (table **WhosOn beta signups**; `source` records the league; one test row, test.signup@example.com). The workflow is unpublished and the pages are not hosted yet.
+
+## Weekly availability by email (Nov 25)
+- **Captain's rule:** the request goes out each Monday during the season; replies are due Wednesday 11:59 PM (Atlanta time). "During the season" = a team with status `ready` has a match in the next six days.
+- **Captain's rule:** no alerts as replies arrive. One digest at 12:00 AM Thursday: who's on, who hasn't replied, suggested follow-ups and a suggested lineup.
+- n8n **WhosOn Weekly A - Ask who can play (Mondays)** (Mon 9 AM; `TEST_MODE = true` in "Write the emails") and **WhosOn Weekly B - Read replies and show who's on** (hourly Mon-Wed collects; digest emailed Thu 12:00 AM only). Both unpublished, so nothing is scheduled yet. Inbox: tenniscaptainagent@gmail.com. Table **WhosOn availability**. Logic: `n8n/src/replies_core.js` (hand-copied into the Code nodes), tests in `tests/test_replies.py`.
+- **Captain's rule (Nov 25): captains never chase.** Weekly B emails an unclear player one follow-up (before the deadline, `TEST_MODE` on, `followed_up` column).
+- Known gaps: the list is not yet fed to the planner; a Tuesday league would have its Wednesday deadline after the match; the captain's address is hard-coded to the tester.
+
+## Email design
+- All emails use `layout()` in `n8n/src/emails_core.js` (logo drawn in HTML). n8n Code nodes hold hand-pasted copies: change both. `SITE_URL` is empty until the website is hosted, so the logo does not link yet.
+- **Captain's rule:** the digest lineup must include movement and sandbagging rules. "Check movement rules" in Weekly B replaces the draft with one passing R5-R7 against **confirmed** rows in **WhosOn match results** (`n8n/src/movement_core.js`; `tests/test_movement.py` checks it with the Python checker). It warns when a past match has no scorecard. Not checked: stronger-below-weaker (III.E, level is only a preference), provisional lineups, and sub picks.
+
+## Scorecards (match history)
+- **Captain's rule:** after each match the captain emails the agent a photo of the signed paper scorecard or a screenshot of ALTA's scorecard page.
+- n8n **WhosOn Match - Read scorecards** (hourly, unpublished; Claude Sonnet reads the image, code checks it, the captain replies CONFIRM). Table **WhosOn match results** (our players only; only `status = confirmed` counts). JPG/PNG only, not PDF or HEIC. Logic: `n8n/src/scorecard_core.js`, `tests/test_scorecard.py`. Test image: `demo/make_sample_scorecard.py`.
+
+## Mixed Doubles and test modes
+- **ALTA Mixed (captain's rule):** 5 lines, each 1 man and 1 woman. Roster needs a Gender column (Setup 3 reads it into **WhosOn team players**). `draftLineup(..., mixed)` handles it; `src/planner.py` and the rules checker do not yet.
+- `TEST_MODE` is **true** in Weekly A, Weekly B ("Who is on": digest goes to the tester) and Setup 5. It is **false** in Setup 4 (schedule must match the league). Do not turn the others off without the user's approval.
+- Beta-tester drafts live in `private/` (gitignored). Never commit a tester's name or address.
+
+## Sub finder (late drops)
+- **Captain's rule:** a dropping player emails the agent; the agent emails the available players not in the lineup, copying the captain; replies are consolidated; the captain picks with a Yes/No button ("Replace X with Y and notify the others?"); the others are told the spot is filled.
+- n8n **WhosOn Subs - Find a replacement** (every 5 minutes, unpublished, `TEST_MODE` on). Buttons are `mailto:` replies, so no public link. Tables **WhosOn lineups** (line 0 = available, not selected) and **WhosOn sub requests**. Logic `n8n/src/subs_core.js`, tests `tests/test_subs.py`.
+- Weekly B saves the suggested lineup to **WhosOn lineups** (not while a sub is in progress). It is the *suggested* lineup: if the captain changes it on ALTA, WhosOn does not know. Movement rules are not checked for subs.
+
+## Updated lineups, practice page, tests (Nov 25)
+- **Captain's rule:** lineups update automatically as things change. After the digest, Weekly B (hourly until match day) emails "UPDATED lineup" only when the suggestion section changes (table **WhosOn digests**). Sub finder marks a dropped player unavailable.
+- **WhosOn Practice - Pretend week** (unpublished; Execute workflow opens the page): 15 made-up mixed players, runs Weekly B for that match through its "When asked for a digest" trigger.
+- **WhosOn Test - Email the agent as a pretend player**: testing only, mails the agent from itself.
+- Tested live: follow-up and its answer, updated-lineup email, drop -> ask -> reply -> captain pick -> lineup change, practice week. With pinned data: Monday schedule path, scorecard checks. **Not tested:** Claude reading a real scorecard image; anything running on its own schedule (all weekly/sub/scorecard workflows are unpublished).
+- Test rows remain in the WhosOn tables (match keys ending `-sample`, `-practi`, `-e2e`, `-e2esub`).
+
+## Rules question web page (Week 1 lab: webhook)
+- `webapp/ask.html` (open from disk; keep it off the public site) posts `{message}` to the n8n webhook `whoson-rules` and shows `{response, citation[], reasoning}`. Test mode uses `/webhook-test/` (click Execute workflow before each question).
+- `python3 n8n/build_webhook.py` writes `private/whoson-rules-webhook.json` (**WhosOn Rules 3**), with the rulebook sections embedded, so it stays in `private/`. Import it in n8n (Import from File).
+- Tested Nov 29 only against a local stand-in running the workflow's Code-node text with a faked Claude answer. Later that day it was imported (id `at8HN1atGCtGbeUf`, unpublished); the Claude node needed re-adding to get Gateway credits (the generated file has no credential). A manual run in n8n returned a correct cited answer (III.E). **Confirmed working end to end** the same day: the captain clicked Execute workflow, then asked from the page in test mode (execution 226). Left unpublished.
 
 ## Course plan
 | Week | Dates | Build | Gate |

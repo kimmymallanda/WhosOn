@@ -6,3 +6,6 @@ __pycache__/
 
 # Copied ALTA rulebook text (the repo is public)
 data/rulebook/
+
+# Drafts about real people (the repo is public)
+private/
