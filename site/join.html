@@ -23,7 +23,7 @@
   .hp { position:absolute; left:-9999px; }
   .status { flex-basis:100%; min-height:1.6em; margin:0; font-size:15px; }
   .fine { font-size:14px; margin:4px 0 0; opacity:.85; }
-  ol, .cards { list-style:none; padding:0; margin:0; display:grid; gap:14px; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); }
+  ol { list-style:none; padding:0; margin:0; display:grid; gap:14px; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); }
   li { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; }
   li b { display:block; margin-bottom:4px; }
   .num { display:inline-grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--ball); font-weight:700; margin-bottom:10px; }
@@ -79,13 +79,9 @@
     <li><span class="num">2</span><b>The agent asks</b>Each player gets an email before the match.</li>
     <li><span class="num">3</span><b>Players just reply</b>No app to download and no form to learn.</li>
     <li><span class="num">4</span><b>You get the list</b>See who can play and who still needs an answer.</li>
+    <li><span class="num">5</span><b>A suggested lineup</b><span data-only="alta">Checked against ALTA's movement and sandbagging rules using your confirmed scorecards. You decide the order.</span><span data-only="usta" hidden>Planned for USTA leagues. USTA lineup rules are not built yet.</span><span data-only="custom" hidden>Planned for your league. League lineup rules are not built yet.</span></li>
+    <li><span class="num">6</span><b>Rules answers with sources</b><span data-only="alta">Ask a question and see the ALTA rulebook section behind the answer.</span><span data-only="usta" hidden>Planned for USTA rules. Not built yet.</span><span data-only="custom" hidden>Planned for your league's rules. Not built yet.</span></li>
   </ol>
-
-  <h2>Then, the extras</h2>
-  <ul class="cards">
-    <li><b>Lineup ideas</b><span data-only="alta">Options that follow ALTA's movement and sandbagging rules, with a reason for every line.</span><span data-only="usta custom" hidden>Planned for your league. Today the lineup rules cover ALTA only.</span></li>
-    <li><b>Rules answers with sources</b><span data-only="alta">Ask a question and see the ALTA rulebook section behind the answer.</span><span data-only="usta custom" hidden>Planned for your league's rules. Today this covers ALTA only.</span></li>
-  </ul>
 
   <h2>You stay in charge</h2>
   <p>Every lineup and every message to the whole team needs the captain's approval.<span data-only="alta"> You publish the lineup on ALTA yourself; the agent never logs in.</span> WhosOn is still in testing, and beta captains will help shape what it does.</p>
@@ -101,7 +97,7 @@
   </section>
 </main>
 
-<footer class="wrap">An independent volunteer project. Not affiliated with or endorsed by ALTA or USTA. Always check your league's current rules. Help or support: <a href="mailto:tenniscaptainagent@gmail.com">tenniscaptainagent@gmail.com</a></footer>
+<footer class="wrap">An independent volunteer project. Not affiliated with or endorsed by <span data-only="alta">ALTA or USTA.</span><span data-only="usta" hidden>USTA.</span><span data-only="custom" hidden>any league or governing body.</span> Always check your league's current rules. Help or support: <a href="mailto:tenniscaptainagent@gmail.com">tenniscaptainagent@gmail.com</a></footer>
 
 <script>
   const SIGNUP_URL = 'https://kimmy-mallanda.app.n8n.cloud/webhook/tca-beta-signup';
