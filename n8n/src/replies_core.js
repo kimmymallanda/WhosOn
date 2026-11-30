@@ -9,6 +9,16 @@ function matchKey(subject) {
   return m ? m[1] : null;
 }
 
+// People see a shorter reference, "(ref 1206-d1bff8)" (month, day, team). The Gmail nodes apply this.
+const friendlyMatchRef = (subject) => subject.replace(/\[WhosOn [0-9]{4}-([0-9]{2})-([0-9]{2})-([a-z0-9]+)\]/, '(ref $1$2-$3)');
+
+// Whether a reply's subject belongs to this match, in either form.
+function subjectIsFor(subject, key) {
+  const short = /\(ref ([0-9]{4})-([a-z0-9]+)\)/.exec(String(subject || ''));
+  if (short) return key.slice(5, 7) + key.slice(8, 10) === short[1] && key.slice(11) === short[2];
+  return matchKey(subject) === key;
+}
+
 // Dates are plain 'YYYY-MM-DD' strings in Atlanta time.
 const atlantaDate = (iso) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
 const addDays = (date, n) => new Date(Date.parse(date + 'T12:00:00Z') + n * 86400000).toISOString().slice(0, 10);
@@ -22,6 +32,13 @@ function deadline(today) {
   return addDays(today, (3 - weekday + 7) % 7);
 }
 const isLate = (repliedAtIso, due) => atlantaDate(repliedAtIso) > due;
+
+// Some mail apps (iPhone Mail among them) send replies with no plain-text part, so read the HTML instead.
+// Everything from the first quoted block on is our own email, and is dropped.
+function htmlText(html) {
+  return String(html || '').split(/<blockquote/i)[0].replace(/<(head|style|script)[\s\S]*?<\/\1>/gi, '').replace(/<br[^>]*>|<\/(div|p|li|tr)>/gi, '\n').replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/gi, ' ').replace(/&#39;|&apos;/gi, "'").replace(/&quot;/gi, '"').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').replace(/&amp;/gi, '&');
+}
 
 // Only what the player typed: cut the quoted email, signatures and phone footers.
 function newText(body) {
@@ -44,7 +61,7 @@ function readModel(text) {
   const unsure = status === 'unknown' || confidence < 0.8;
   return {
     status: unsure ? 'unknown' : status,
-    time_window: got.time_window ? String(got.time_window) : '',
+    time_window: got.time_window ? String(got.time_window).replace(/^from ([0-9]{1,2}:[0-9]{2})$/i, 'after $1') : '',
     conditions: got.conditions ? String(got.conditions) : '',
     confidence,
     follow_up: unsure ? String(got.follow_up || 'Just to confirm, can you play this match?') : '',

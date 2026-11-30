@@ -238,7 +238,7 @@ def test_intro_emails_one_per_player(tmp_path):
     out = run_node("intro_emails.js", [{"captain_name": "Sam Captain", "league": "Sunday Women", "season": "Spring", "players": players}], tmp_path)
     assert [e["to"] for e in out] == ["avery@example.com", "blake@example.com", "eve@example.com"]
     assert out[0]["subject"] == "Sam Captain is using WhosOn for your Sunday Women team"
-    for expected in ("Hi Avery,", "this Spring season", "reply in your own words", "approves every lineup"):
+    for expected in ("Hi Avery,", "this Spring season", "reply in your own words", "decides every lineup"):
         assert expected in out[0]["html"], expected
     assert "<b>Eve</b>" not in out[2]["html"]
 

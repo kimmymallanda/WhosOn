@@ -10,8 +10,8 @@ const firstName = (name) => String(name || '').trim().split(/\s+/)[0] || 'there'
 // The one branded look for every WhosOn email. Tables and inline styles, because email apps ignore most CSS.
 // No image files: the logo is drawn with HTML, so it shows even when images are blocked.
 const TAGLINE = 'The premier sports scheduling agent. No more back-and-forth to confirm who can play.';
-// SITE_URL: set it once the website is hosted; the logo and footer then link to it.
-const SITE_URL = '';
+// SITE_URL: the website (GitHub Pages); the logo and footer link to it.
+const SITE_URL = 'https://kimmymallanda.github.io/WhosOn/';
 const SUPPORT_EMAIL = 'tenniscaptainagent@gmail.com';
 
 // o: { preheader, heading, facts?: [[label, value]], body: html, button?: [label, url], small?: html }. Callers escape body and small.
@@ -22,7 +22,7 @@ function layout(o) {
   return '<div style="display:none;max-height:0;overflow:hidden">' + esc(o.preheader || '') + '</div>'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2ea;padding:24px 12px;font-family:Helvetica,Arial,sans-serif;color:#17251d"><tr><td align="center">'
     + '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:#ffffff;border-radius:16px;overflow:hidden;text-align:left">'
-    + '<tr><td style="background:#1f5d46;padding:18px 28px">' + logo + '<div style="color:#d7ef3f;font-size:13px;margin-top:6px">' + TAGLINE + '</div></td></tr>'
+    + '<tr><td style="background:#1f5d46;padding:18px 28px">' + logo + '<div style="color:#ffffff;font-size:14px;margin-top:6px">' + TAGLINE + '</div></td></tr>'
     + '<tr><td style="height:5px;background:#d7ef3f;font-size:0">&nbsp;</td></tr>'
     + '<tr><td style="padding:28px;font-size:15px;line-height:1.55">'
     + '<h1 style="margin:0 0 16px;font-size:23px;line-height:1.25">' + esc(o.heading) + '</h1>'
@@ -178,7 +178,9 @@ function makeIntroEmails(a) {
       body: para('Hi ' + esc(firstName(p.name)) + ',')
         + para(esc(captain) + ' has set up <b>WhosOn</b> to help run your ' + esc(a.league) + ' team this ' + esc(a.season) + ' season.')
         + para('On Mondays before a match you will get a short email asking if you can play. <b>Just reply in your own words</b>, like "yes", "can\'t, out of town", or "I can play but I have to leave by 4".')
-        + para(esc(captain) + ' approves every lineup and every message to the team.'),
+        + para('<b>Replies are due Wednesday at 11:59 PM</b> (Atlanta time). Please answer WhosOn, not your captain, about whether you can play.')
+        + para('<b>Plans changed after you said yes?</b> Email tenniscaptainagent@gmail.com as soon as you know and say you cannot play. WhosOn looks for a substitute and your captain is told.')
+        + para(esc(captain) + ' decides every lineup.'),
       facts: [['League', teamName(a)], ['Season', seasonName(a)], ['Captain', a.captain_name]],
       small: 'If you would rather not get these emails, reply "no thanks" and your captain will be told.',
     }),

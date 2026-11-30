@@ -37,6 +37,8 @@ def test_fmt_and_parse():
     assert fmt(to_min("13:00")) == "1:00 PM" and fmt(to_min("09:30")) == "9:30 AM" and fmt(to_min("12:05")) == "12:05 PM"
     assert parse_window("until 16:00") == {"earliest_start": None, "latest_end": 960}
     assert parse_window("after 14:00") == {"earliest_start": 840, "latest_end": None}
+    assert parse_window("from 13:00") == parse_window("after 13:00")
+    assert parse_window("from 12:00 until 15:00") == {"earliest_start": None, "latest_end": 900}
     assert parse_window(None) == {"earliest_start": None, "latest_end": None}
 
 

@@ -66,7 +66,7 @@ def time_cases():
     return [
         {"match_time": first, "time_window": w}
         for first in ("13:00", "09:30", "10:00")
-        for w in (None, "until 16:00", "until 15:30", "until 12:00", "until 18:00", "after 14:00", "after 13:00", "after 16:00", "maybe later")
+        for w in (None, "until 16:00", "until 15:30", "until 12:00", "until 18:00", "after 14:00", "after 13:00", "after 16:00", "from 13:00", "from 12:00 until 15:00", "maybe later")
     ]
 
 

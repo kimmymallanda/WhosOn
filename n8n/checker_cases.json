@@ -1312,6 +1312,55 @@
       },
       {
         "match_time": "13:00",
+        "time_window": "from 13:00",
+        "line_fit": {
+          "1": "ok",
+          "2": "ok",
+          "3": "ok",
+          "4": "ok",
+          "5": "ok"
+        },
+        "safe_lines": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "risky_lines": [],
+        "blocked_lines": [],
+        "line_fit_notes": []
+      },
+      {
+        "match_time": "13:00",
+        "time_window": "from 12:00 until 15:00",
+        "line_fit": {
+          "1": "risky",
+          "2": "risky",
+          "3": "risky",
+          "4": "risky",
+          "5": "no"
+        },
+        "safe_lines": [],
+        "risky_lines": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "blocked_lines": [
+          5
+        ],
+        "line_fit_notes": [
+          "Line 1 (1:00 PM): fits a 1-hour line, not a long one",
+          "Line 2 (1:00 PM): fits a 1-hour line, not a long one",
+          "Line 3 (2:00 PM): fits a 1-hour line, not a long one",
+          "Line 4 (2:00 PM): fits a 1-hour line, not a long one",
+          "Line 5 (3:00 PM): cannot finish by 3:00 PM"
+        ]
+      },
+      {
+        "match_time": "13:00",
         "time_window": "maybe later",
         "line_fit": {
           "1": "ok",
@@ -1526,6 +1575,54 @@
       },
       {
         "match_time": "09:30",
+        "time_window": "from 13:00",
+        "line_fit": {
+          "1": "no",
+          "2": "no",
+          "3": "no",
+          "4": "no",
+          "5": "no"
+        },
+        "safe_lines": [],
+        "risky_lines": [],
+        "blocked_lines": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "line_fit_notes": [
+          "Line 1 (9:30 AM): starts at 9:30 AM, before 1:00 PM",
+          "Line 2 (9:30 AM): starts at 9:30 AM, before 1:00 PM",
+          "Line 3 (10:30 AM): starts at 10:30 AM, before 1:00 PM",
+          "Line 4 (10:30 AM): starts at 10:30 AM, before 1:00 PM",
+          "Line 5 (11:30 AM): starts at 11:30 AM, before 1:00 PM"
+        ]
+      },
+      {
+        "match_time": "09:30",
+        "time_window": "from 12:00 until 15:00",
+        "line_fit": {
+          "1": "ok",
+          "2": "ok",
+          "3": "ok",
+          "4": "ok",
+          "5": "ok"
+        },
+        "safe_lines": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "risky_lines": [],
+        "blocked_lines": [],
+        "line_fit_notes": []
+      },
+      {
+        "match_time": "09:30",
         "time_window": "maybe later",
         "line_fit": {
           "1": "ok",
@@ -1737,6 +1834,54 @@
           "Line 4 (11:00 AM): starts at 11:00 AM, before 4:00 PM",
           "Line 5 (12:00 PM): starts at 12:00 PM, before 4:00 PM"
         ]
+      },
+      {
+        "match_time": "10:00",
+        "time_window": "from 13:00",
+        "line_fit": {
+          "1": "no",
+          "2": "no",
+          "3": "no",
+          "4": "no",
+          "5": "no"
+        },
+        "safe_lines": [],
+        "risky_lines": [],
+        "blocked_lines": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "line_fit_notes": [
+          "Line 1 (10:00 AM): starts at 10:00 AM, before 1:00 PM",
+          "Line 2 (10:00 AM): starts at 10:00 AM, before 1:00 PM",
+          "Line 3 (11:00 AM): starts at 11:00 AM, before 1:00 PM",
+          "Line 4 (11:00 AM): starts at 11:00 AM, before 1:00 PM",
+          "Line 5 (12:00 PM): starts at 12:00 PM, before 1:00 PM"
+        ]
+      },
+      {
+        "match_time": "10:00",
+        "time_window": "from 12:00 until 15:00",
+        "line_fit": {
+          "1": "ok",
+          "2": "ok",
+          "3": "ok",
+          "4": "ok",
+          "5": "ok"
+        },
+        "safe_lines": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "risky_lines": [],
+        "blocked_lines": [],
+        "line_fit_notes": []
       },
       {
         "match_time": "10:00",

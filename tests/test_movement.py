@@ -50,3 +50,28 @@ def test_suggestions_pass_the_python_checker():
         lineup = [line["players"] for line in got["lineup"]]
         assert rc.check_lineup(lineup, roster, CONFIG, set(available), rc.build_state(history)) == []
     assert found > 100
+
+
+def node(expression):
+    code = CORE.read_text(encoding="utf-8") + f"\nconsole.log(JSON.stringify({expression}));"
+    return json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout)
+
+
+def test_no_scorecards_are_expected_before_week_one():
+    old = [{"week": w, "match_date": f"2026-09-{10 + w}"} for w in range(1, 8)]
+    matches = json.dumps(old + [{"week": 1, "match_date": "2026-12-06"}])
+    assert node(f"playedWithoutCard({matches}, '2026-12-06', '2026-11-30', [])") == []
+
+
+def test_only_played_earlier_weeks_need_a_scorecard():
+    matches = json.dumps([{"week": w, "match_date": f"2026-09-{10 + w}"} for w in range(1, 5)])
+    assert node(f"playedWithoutCard({matches}, '2026-09-14', '2026-09-12', ['2026-09-11'])") == []
+    assert node(f"playedWithoutCard({matches}, '2026-09-14', '2026-09-13', ['2026-09-11'])") == ["2026-09-12"]
+
+
+def test_summary_puts_match_details_then_lineup_then_replies():
+    facts = '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:#f4f7f1;x"><tr><td><table>FACTS</table></td></tr></table>'
+    html = 'HI<div style="margin:0 0 16px">REPLIES</div><h2 style="margin:22px 0 8px;x">LINEUP</h2>' + facts + 'END'
+    out = node(f"arrangeDigest({json.dumps(html)})")
+    assert out.index("HI") < out.index("FACTS") < out.index("LINEUP") < out.index("Player replies") < out.index("REPLIES") < out.index("END")
+    assert node("arrangeDigest('nothing to move')") == "nothing to move"

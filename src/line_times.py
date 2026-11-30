@@ -40,10 +40,12 @@ def parse_window(text: Optional[str]) -> Dict[str, Optional[int]]:
     out = {"earliest_start": None, "latest_end": None}
     if not text:
         return out
-    m = re.search(r"\b(after|until)\s+(\d{1,2}):(\d{2})\b", text.lower())
+    low = text.lower()
+    # "from 13:00" means the same as "after 13:00". Tried second, so "from 12:00 until 15:00" keeps its end time.
+    m = re.search(r"\b(after|until)\s+(\d{1,2}):(\d{2})\b", low) or re.search(r"\b(from)\s+(\d{1,2}):(\d{2})\b", low)
     if m:
         minutes = int(m.group(2)) * 60 + int(m.group(3))
-        out["earliest_start" if m.group(1) == "after" else "latest_end"] = minutes
+        out["latest_end" if m.group(1) == "until" else "earliest_start"] = minutes
     return out
 
 

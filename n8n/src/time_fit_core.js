@@ -16,11 +16,13 @@ const fmt = (minutes) => {
 function parseWindow(text) {
   const out = { earliestStart: null, latestEnd: null };
   if (!text) return out;
-  const m = /\b(after|until)\s+(\d{1,2}):(\d{2})\b/.exec(String(text).toLowerCase());
+  const low = String(text).toLowerCase();
+  // "from 13:00" means the same as "after 13:00". Tried second, so "from 12:00 until 15:00" keeps its end time.
+  const m = /\b(after|until)\s+(\d{1,2}):(\d{2})\b/.exec(low) || /\b(from)\s+(\d{1,2}):(\d{2})\b/.exec(low);
   if (m) {
     const minutes = Number(m[2]) * 60 + Number(m[3]);
-    if (m[1] === 'after') out.earliestStart = minutes;
-    else out.latestEnd = minutes;
+    if (m[1] === 'until') out.latestEnd = minutes;
+    else out.earliestStart = minutes;
   }
   return out;
 }

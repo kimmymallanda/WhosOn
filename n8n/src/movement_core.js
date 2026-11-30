@@ -81,3 +81,21 @@ function legalLineup(players, state, startTimes, lines, mixed, fits) {
   if (!best) return { lineup: null, reason: 'No combination of the available players passes the movement, sandbagging and time limits together.' };
   return { lineup: best.chosen.map((players_, i) => ({ line: i + 1, start: start(i + 1), players: players_ })), reason: '' };
 }
+
+// Dates of this season's earlier matches that have been played but have no confirmed scorecard. "Earlier" goes by
+// week number, so nothing is expected before week 1. matches: this team's schedule [{ week, match_date }].
+function playedWithoutCard(matches, matchDate, today, cardDates) {
+  const week = Number((matches.find((m) => m.match_date === matchDate) || {}).week);
+  return matches.filter((m) => m.match_date < matchDate && m.match_date < today && !(week && Number(m.week) >= week) && !cardDates.includes(m.match_date)).map((m) => m.match_date);
+}
+
+// Order of the captain's summary: match details, then the suggested lineup, then everyone's replies.
+function arrangeDigest(html) {
+  const replies = html.indexOf('<div style="margin:0 0 16px">');
+  const lineup = html.indexOf('<h2 style="margin:22px 0 8px');
+  const facts = html.indexOf('<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;background:#f4f7f1', lineup);
+  const close = '</table></td></tr></table>';
+  const end = html.indexOf(close, facts) + close.length;
+  if (replies < 0 || lineup < replies || facts < 0 || end < close.length) return html;
+  return html.slice(0, replies) + html.slice(facts, end) + html.slice(lineup, facts) + '<h2 style="margin:26px 0 10px;font-size:18px;color:#1f5d46">Player replies</h2>' + html.slice(replies, lineup) + html.slice(end);
+}

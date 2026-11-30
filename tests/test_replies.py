@@ -84,3 +84,25 @@ def test_mixed_says_which_side_is_short():
     players = [{"name": f"M{i}", "status": "available", "gender": "M"} for i in range(8)]
     players += [{"name": f"F{i}", "status": "available", "gender": "F"} for i in range(4)]
     assert "8 men and 4 women" in draft(players, mixed=True)["reason"]
+
+
+def test_from_is_saved_as_after():
+    code = (Path(__file__).resolve().parents[1] / "n8n" / "src" / "replies_core.js").read_text(encoding="utf-8")
+    code += "\nconsole.log(JSON.stringify(['from 13:00', 'until 12:00', 'from 12:00 until 15:00'].map((w) => readModel(JSON.stringify({status: 'conditional', time_window: w, confidence: 0.9})).time_window)));"
+    out = subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout
+    assert json.loads(out) == ["after 13:00", "until 12:00", "from 12:00 until 15:00"]
+
+
+def test_html_only_reply_from_a_phone_is_read():
+    code = (Path(__file__).resolve().parents[1] / "n8n" / "src" / "replies_core.js").read_text(encoding="utf-8")
+    html = '<html><head><meta charset="utf-8"></head><body>I can&#39;t play&nbsp;<div><br></div><blockquote type="cite">On Nov 30, 2026, WhosOn wrote:<br>Are you available?</blockquote></body></html>'
+    code += f"\nconsole.log(JSON.stringify(newText(htmlText({json.dumps(html)}))));"
+    assert json.loads(subprocess.run(["node", "-e", code], capture_output=True, text=True, check=True).stdout) == "I can't play"
+
+
+def test_short_match_reference_is_recognised():
+    subject = 'friendlyMatchRef("Can you play? [WhosOn 2026-12-06-d1bff8]")'
+    assert js(subject) == "Can you play? (ref 1206-d1bff8)"
+    assert js(f'subjectIsFor("Re: " + {subject}, "2026-12-06-d1bff8")') is True
+    assert js(f'subjectIsFor("Re: " + {subject}, "2026-12-13-d1bff8")') is False
+    assert js('subjectIsFor("Re: x [WhosOn 2026-12-06-d1bff8]", "2026-12-06-d1bff8")') is True

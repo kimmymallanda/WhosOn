@@ -98,15 +98,36 @@ n8n Cloud cannot run the Python modules, so the rules and time-fit logic also ex
 
 - **Captain's rule (Nov 29):** every communication shows the help address tenniscaptainagent@gmail.com. `layout()` has it (`SUPPORT_EMAIL`), as do the web pages. In n8n it is appended in each Gmail node's message (text added there, not in the Code nodes); if you re-paste a Code node built from the new `layout()`, remove it from that Gmail node or it shows twice. Nothing alerts the user to help requests: that inbox must be checked.
 
+- **Captain's rule (Nov 30):** every website sign-up (ALTA, USTA or custom) emails a notice to tenniscaptainagent@gmail.com (node in "Website - Beta signup", published). Nothing is sent to the person. Repeat sign-ups notify again.
+- **Website live (Nov 29):** https://kimmymallanda.github.io/WhosOn/ publishes only `site/` (`.github/workflows/pages.yml`, on push to main). "Website - Beta signup" is **published**, so signups are real. This replaces the earlier "not hosted / unpublished" notes. In n8n the logo link is added by a `.replace()` in each Gmail node's message; the pasted Code nodes still have `SITE_URL = ''` (keep it empty there, or remove the `.replace()`).
+
+## Mock week with the beta captain (Dec 7-13)
+- **One switch for her mail:** the `captain_email` on the `practice` row in **WhosOn captain invites and teams** (status `practice`). It is the user's address now. Changing it to the tester needs the user's approval (it makes workflows email her). Weekly B (summary) and Subs (captain mail, cc) read it in their Gmail node expressions, only for mock `-practi` matches. Remove those expressions before real teams run.
+- **WhosOn Practice - Pretend week** makes the summary and lineup. **WhosOn Practice - Drop-outs and sub answers** acts for a made-up player; wait a minute, then run **WhosOn Subs** ("Check now"). Everything is run by hand (unpublished).
+- Rehearsed Nov 29 with all mail going to the user: summary, lineup, drop-out, bench asked, sub says yes. Not yet done: the captain's Yes button for this run, a mock scorecard with the practice names, the Monday email preview (forward a test copy).
+
+## Owner-only mock week (restarted from sign-up, Mon Nov 30; first match Sun Dec 6)
+- The owner signs up on the website, gets the Setup 1 invite, and does Setup 2-5. Files: `private/mock-week/roster.csv` and `schedule.csv` (gitignored). Players A and B are the owner's addresses; C-O are agent plus-addresses with hand-filled replies.
+- Mock-only edits in n8n (not in `n8n/src`), keyed on an `OWN` address list: Setup 5 "Test mode: only email Kim" (published), Weekly A "Mock team goes to its players", Weekly B "Send the follow-up", Subs "Emails to send". Remove after testing and republish Setup 5.
+- The earlier shortcut team `mockme` is status `retired`; its and the old practice team's Dec 6 requests were re-dated to Nov 1 so they stay closed.
+
 ## Mixed Doubles and test modes
 - **ALTA Mixed (captain's rule):** 5 lines, each 1 man and 1 woman. Roster needs a Gender column (Setup 3 reads it into **WhosOn team players**). `draftLineup(..., mixed)` handles it; `src/planner.py` and the rules checker do not yet.
 - `TEST_MODE` is **true** in Weekly A, Weekly B ("Who is on": digest goes to the tester) and Setup 5. It is **false** in Setup 4 (schedule must match the league). Do not turn the others off without the user's approval.
 - Beta-tester drafts live in `private/` (gitignored). Never commit a tester's name or address.
 
+## Email replies and look (Nov 30)
+- Weekly subjects show "(ref 1206-d1bff8)". Code still writes `[WhosOn <match key>]`; the Gmail nodes shorten it, and Weekly B accepts either. Its inbox search is `{subject:WhosOn subject:ref}`: keep both if you change it.
+- iPhone Mail can send replies with **no plain-text part**. Weekly B, Subs and Scorecards fall back to the HTML (`htmlText` in `replies_core.js`). Any new inbox reader needs the same.
+- The header tagline is white 14px (was lime, hard to read in iPhone dark mode). In n8n it is set in each Gmail node's message, or swapped there for tagline built inside Code nodes.
+
 ## Sub finder (late drops)
-- **Captain's rule:** a dropping player emails the agent; the agent emails the available players not in the lineup, copying the captain; replies are consolidated; the captain picks with a Yes/No button ("Replace X with Y and notify the others?"); the others are told the spot is filled.
-- n8n **WhosOn Subs - Find a replacement** (every 5 minutes, unpublished, `TEST_MODE` on). Buttons are `mailto:` replies, so no public link. Tables **WhosOn lineups** (line 0 = available, not selected) and **WhosOn sub requests**. Logic `n8n/src/subs_core.js`, tests `tests/test_subs.py`.
-- Weekly B saves the suggested lineup to **WhosOn lineups** (not while a sub is in progress). It is the *suggested* lineup: if the captain changes it on ALTA, WhosOn does not know. Movement rules are not checked for subs.
+- **Time limits warn, never block:** if the chosen sub's availability has a time limit that clashes with the line (1 to 3 hours long), the "You're in" and captain "Done" emails say so (`addTimeWarnings`; n8n node "Add time warnings", reads **WhosOn availability**).
+- Sub subjects show a short reference, "(ref 6d79-1)". Code still writes `[WhosOn sub <id> cN]`; the "Send the emails" Gmail node shortens it (`friendlySubject`). Replies with either form are matched.
+- **Captain's rule (Nov 30, replaces the captain's Yes/No pick):** a dropping player emails the agent; the agent emails every eligible available player not in the lineup, copying the captain; **the first clear yes gets the spot**; the others are told they are not needed and the captain is notified. A conditional yes does not count: the player is asked once more for a plain yes or no. The captain does not approve the pick (an exception to "Captain approves").
+- Eligibility: bench only (same gender in Mixed), plus R5-R7 against **confirmed** rows in **WhosOn match results** (`whyNot` in `subs_core.js`). With missing scorecards the check only covers what is recorded.
+- n8n **WhosOn Subs - Find a replacement** (every 5 minutes, unpublished, `TEST_MODE` on), so notices can lag a reply by up to 5 minutes once published. Tables **WhosOn lineups** (line 0 = available, not selected), **WhosOn sub requests**, **WhosOn match results**. Logic `n8n/src/subs_core.js` (hand-pasted into the Code nodes: change both), tests `tests/test_subs.py`.
+- Rehearsed Nov 30: drop-out sent by real email; the bench yeses were made up. All run by hand.
 
 ## Updated lineups, practice page, tests (Nov 25)
 - **Captain's rule:** lineups update automatically as things change. After the digest, Weekly B (hourly until match day) emails "UPDATED lineup" only when the suggestion section changes (table **WhosOn digests**). Sub finder marks a dropped player unavailable.
