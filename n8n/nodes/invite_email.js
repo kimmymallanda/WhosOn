@@ -242,7 +242,8 @@ function makeEntrySheet(a) {
 function randomId() {
   try { return require('crypto').randomBytes(18).toString('hex'); } catch (e) { /* not available here */ }
   try { return crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '').slice(0, 4); } catch (e) { /* not available here */ }
-  return Array.from({ length: 36 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+  // team_id is the only secret in the private setup link, so never fall back to Math.random (guessable).
+  throw new Error('No secure random source in this Code node: cannot make a private team_id. Pass team_id in, or enable the crypto module.');
 }
 const input = $input.first().json;
 const invite = makeInvite({ ...input, form_path: 'tca-setup-2-league', team_id: input.team_id || randomId(), now_iso: input.now_iso || new Date().toISOString() });

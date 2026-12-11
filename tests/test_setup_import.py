@@ -199,6 +199,14 @@ def test_schedule_uses_the_leagues_own_weekday(tmp_path):
     assert any("plays on Sundays" in m for m in msgs(schedule(tmp_path, saturday)))
 
 
+def test_best_heading_wins_whatever_the_column_order(tmp_path):
+    # "Day" and "Team" come first, but "Date" and "Opponent" are the better matches.
+    data = [{"Day": "Sunday", "Team": "Our Team", "Date": "2027-04-11", "Opponent": "Hawks", "Home/Away": "Home"}]
+    r = schedule(tmp_path, data)
+    assert r["summary"]["errors"] == 0
+    assert r["matches"][0]["date"] == "2027-04-11" and r["matches"][0]["opponent"] == "Hawks"
+
+
 def test_missing_schedule_columns(tmp_path):
     r = schedule(tmp_path, [{"Date": "2027-04-11", "Team": "A"}])
     assert any('"Home/Away" column' in m for m in msgs(r, "error")) and r["matches"] == []

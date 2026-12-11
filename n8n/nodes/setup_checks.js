@@ -83,12 +83,15 @@ function unionKeys(rows) {
   return keys;
 }
 
+// Aliases are listed best first: a "Date" column wins over "Day", and "Opponent" over "Team",
+// whatever order the columns are in. A column is used for one field only.
 function mapColumns(keys, aliases) {
   const map = {};
-  for (const key of keys) {
-    const n = norm(key);
-    for (const [field, names] of Object.entries(aliases)) {
-      if (names.includes(n) && !(field in map)) map[field] = key;
+  const used = new Set();
+  for (const [field, names] of Object.entries(aliases)) {
+    for (const name of names) {
+      const key = keys.find((k) => !used.has(k) && norm(k) === name);
+      if (key !== undefined) { map[field] = key; used.add(key); break; }
     }
   }
   return map;
@@ -196,7 +199,7 @@ function parseRoster(rows, ctx) {
 const SCHEDULE_ALIASES = {
   date: ['date', 'matchdate', 'day', 'when', 'matchday'],
   opponent: ['opponent', 'opposingteam', 'opposition', 'vs', 'against', 'team', 'opponentteam'],
-  home_away: ['homeaway', 'homeoraway', 'ha', 'homeaway', 'homeoraway', 'homeoraway'],
+  home_away: ['homeaway', 'homeoraway', 'ha'],
   facility: ['facility', 'location', 'courts', 'site', 'venue', 'where'],
 };
 const COLUMN_LABEL = { date: 'Date', opponent: 'Opponent', home_away: 'Home/Away' };
