@@ -24,30 +24,155 @@
   .msg b { display:block; font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
   .cite { border-left:4px solid var(--accent); padding:4px 0 4px 12px; margin:12px 0 0; font-size:15px; }
   .why, footer { color:var(--muted); font-size:14px; }
+  header .wrap { display:flex; justify-content:space-between; align-items:center; gap:16px; }
+  header button { margin:0; background:transparent; color:#fff; border:2px solid #fff; padding:8px 16px; flex-shrink:0; }
+  dialog { width:min(520px, calc(100% - 32px)); border:0; border-radius:14px; padding:24px; color:var(--ink); background:var(--card); }
+  dialog::backdrop { background:rgba(23,37,29,.45); }
+  dialog h2 { margin:0 0 4px; font-size:22px; }
+  .field { margin-top:16px; }
+  .field > label, legend { display:block; font-weight:700; font-size:15px; margin-bottom:6px; }
+  .field input[type=text], .field input[type=email] { width:100%; padding:10px 12px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; }
+  .field textarea { min-height:100px; }
+  fieldset { border:0; margin:16px 0 0; padding:0; }
+  .stars { display:flex; gap:8px; }
+  .stars label { display:flex; align-items:center; justify-content:center; width:44px; height:44px; border:1px solid var(--line); border-radius:10px; cursor:pointer; font-weight:700; }
+  .stars input { position:absolute; opacity:0; width:1px; height:1px; }
+  .stars input:checked + span { color:var(--accent); }
+  .stars label:has(input:checked) { background:var(--ball); border-color:var(--ink); }
+  .stars label:has(input:focus-visible) { outline:3px solid var(--accent); outline-offset:2px; }
+  .opt { font-weight:400; color:var(--muted); }
+  .err { color:#a3261c; font-size:14px; margin:6px 0 0; }
+  [aria-invalid=true] { border-color:#a3261c !important; }
+  .status { margin:14px 0 0; padding:10px 12px; border-radius:10px; font-size:15px; }
+  .status.ok { background:#eaf3ee; }
+  .status.bad { background:#fbe9e7; color:#a3261c; }
+  .actions { display:flex; gap:10px; justify-content:flex-end; margin-top:18px; }
+  .actions button { margin:0; }
+  .actions .plain { background:transparent; border:1px solid var(--line); }
+  .titlebar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 0 14px; }
+  .titlebar h1 { margin:0; }
+  .titlebar button, #history button { margin:0; padding:8px 14px; background:transparent; border:1px solid var(--line); font-size:15px; }
+  #history { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; margin:0 0 18px; }
+  #history h2 { font-size:18px; margin:0 0 8px; }
+  .topic { display:flex; justify-content:space-between; width:100%; text-align:left; gap:12px; margin:8px 0 0 !important; }
+  .topic span { color:var(--muted); font-weight:400; }
+  .pair { margin-top:16px; }
+  .pair .msg { margin-top:8px; }
+  .skeleton { height:44px; border-radius:10px; background:linear-gradient(90deg, #eef1ea, #f7f8f3, #eef1ea); margin-top:8px; }
+  .earlier { margin:26px 0 0; font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+  .titlebar .tools { display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end; }
+  .choices { display:grid; grid-template-columns:repeat(auto-fit, minmax(100px, 1fr)); gap:8px; }
+  .choices label { display:flex; align-items:center; gap:8px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; cursor:pointer; font-size:15px; }
+  .choices label:has(input:checked) { background:var(--ball); border-color:var(--ink); font-weight:700; }
+  .choices label:has(input:disabled) { opacity:.45; cursor:default; }
 </style>
 </head>
 <body>
 <header>
   <div class="wrap">
-    <p class="brand">WhosOn</p>
-    <p>The premier sports scheduling agent. No more back-and-forth to confirm who can play.</p>
+    <div>
+      <p class="brand">WhosOn</p>
+      <p>The premier sports scheduling agent. No more back-and-forth to confirm who can play.</p>
+    </div>
+    <button type="button" id="openFeedback">Feedback</button>
   </div>
 </header>
 <main>
-  <h1>Ask the ALTA rules</h1>
+  <div class="titlebar">
+    <h1>Ask the ALTA rules</h1>
+    <div class="tools">
+      <button type="button" id="openDownload">Download Responses</button>
+      <button type="button" id="openHistory" aria-expanded="false" aria-controls="history">Chat history</button>
+    </div>
+  </div>
+  <section id="history" hidden aria-live="polite"></section>
   <form id="ask">
     <textarea id="question" maxlength="500" required placeholder="Can a pair move up two lines?" aria-label="Your rules question"></textarea>
     <button type="submit" id="send">Send</button>
+    <label class="test">Search: <select id="engine"><option value="whoson-rules-agentic">Agentic RAG, vector search (WhosOn Rules 4)</option><option value="whoson-rules">Keyword search (WhosOn Rules 3)</option></select></label>
     <label class="test"><input type="checkbox" id="testMode" checked> Test mode (click "Execute workflow" in n8n before each question)</label>
   </form>
   <div id="chat" aria-live="polite"></div>
   <footer><p>Check the current ALTA rules before relying on an answer. Independent volunteer project, not affiliated with ALTA. Help or support: <a href="mailto:tenniscaptainagent@gmail.com">tenniscaptainagent@gmail.com</a></p></footer>
 </main>
+<dialog id="feedback" aria-labelledby="feedbackTitle">
+  <form id="feedbackForm" novalidate>
+    <h2 id="feedbackTitle">How is WhosOn doing?</h2>
+    <p class="why">Tell us what worked and what didn't. Name and email are optional.</p>
+    <fieldset>
+      <legend>Rating <span class="opt">(required)</span></legend>
+      <div class="stars" id="rating" role="radiogroup" aria-describedby="ratingErr">
+        <label><input type="radio" name="rating" value="1"><span>1</span></label>
+        <label><input type="radio" name="rating" value="2"><span>2</span></label>
+        <label><input type="radio" name="rating" value="3"><span>3</span></label>
+        <label><input type="radio" name="rating" value="4"><span>4</span></label>
+        <label><input type="radio" name="rating" value="5"><span>5</span></label>
+      </div>
+      <p class="why" style="margin:4px 0 0">1 = poor, 5 = excellent</p>
+      <p class="err" id="ratingErr" hidden></p>
+    </fieldset>
+    <div class="field">
+      <label for="fbText">Feedback <span class="opt">(required)</span></label>
+      <textarea id="fbText" maxlength="2000" aria-describedby="fbTextErr"></textarea>
+      <p class="err" id="fbTextErr" hidden></p>
+    </div>
+    <div class="field">
+      <label for="fbName">Name <span class="opt">(optional)</span></label>
+      <input type="text" id="fbName" maxlength="100" autocomplete="name">
+    </div>
+    <div class="field">
+      <label for="fbEmail">Email <span class="opt">(optional)</span></label>
+      <input type="email" id="fbEmail" maxlength="200" autocomplete="email" aria-describedby="fbEmailErr">
+      <p class="err" id="fbEmailErr" hidden></p>
+    </div>
+    <p class="status" id="fbStatus" role="status" hidden></p>
+    <div class="actions">
+      <button type="button" class="plain" id="closeFeedback">Close</button>
+      <button type="submit" id="sendFeedback">Send feedback</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="download" aria-labelledby="downloadTitle">
+  <form id="downloadForm" novalidate>
+    <h2 id="downloadTitle">Download responses</h2>
+    <p class="why" id="dlCount">Counting saved responses…</p>
+    <fieldset id="dlChoices" disabled>
+      <legend>How many of the most recent?</legend>
+      <div class="choices">
+        <label><input type="radio" name="howMany" value="5"> Last 5</label>
+        <label><input type="radio" name="howMany" value="10"> Last 10</label>
+        <label><input type="radio" name="howMany" value="20"> Last 20</label>
+        <label><input type="radio" name="howMany" value="all"> All</label>
+      </div>
+    </fieldset>
+    <p class="status" id="dlStatus" role="status" hidden></p>
+    <div class="actions">
+      <button type="button" class="plain" id="closeDownload">Close</button>
+      <button type="submit" id="startDownload" disabled>Download config.json</button>
+    </div>
+  </form>
+</dialog>
+<script src="config.js"></script>
 <script>
-  const BASE = 'https://kimmy-mallanda.app.n8n.cloud';
+  // Settings come from config.js (gitignored; copy config.example.js). Without it, chats are not saved.
+  const CONFIG = window.APP_CONFIG || {};
+  const BASE = CONFIG.N8N_BASE || 'https://kimmy-mallanda.app.n8n.cloud';
+  const RULEBOOK = CONFIG.RULEBOOK || 'ALTA General Rules, Adult Leagues, Fall 2026';
+  const HAS_DB = Boolean(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY);
+
+  // Supabase REST (PostgREST) with the publishable key only. Row level security limits what it can do.
+  async function db(path, options = {}) {
+    if (!HAS_DB) throw new Error('Supabase is not set up (no config.js)');
+    const response = await fetch(CONFIG.SUPABASE_URL + '/rest/v1/' + path, {
+      ...options,
+      headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + CONFIG.SUPABASE_ANON_KEY, 'Content-Type': 'application/json', ...(options.headers || {}) },
+    });
+    if (!response.ok) throw new Error('Supabase answered ' + response.status);
+    return response.status === 204 || response.status === 201 ? null : response.json();
+  }
   const $ = (id) => document.getElementById(id);
 
-  function add(className, label, text) {
+  function message(className, label, text) {
     const box = document.createElement('div');
     box.className = 'msg ' + className;
     const who = document.createElement('b');
@@ -55,46 +180,368 @@
     const body = document.createElement('div');
     body.textContent = text;
     box.append(who, body);
-    $('chat').prepend(box);
     return { box, body };
+  }
+
+  function showAnswer(reply, data) {
+    reply.body.textContent = data.response;
+    for (const text of data.citation || []) {
+      const cite = document.createElement('p');
+      cite.className = 'cite';
+      cite.textContent = text;
+      reply.box.append(cite);
+    }
+    if (data.reasoning) {
+      const why = document.createElement('p');
+      why.className = 'why';
+      why.textContent = data.reasoning;
+      reply.box.append(why);
+    }
+  }
+
+  // One question and its answer, drawn the same way live and from history.
+  function pair(question, data) {
+    const wrap = document.createElement('div');
+    wrap.className = 'pair';
+    const reply = message('answer', 'WhosOn', data ? '' : 'Looking it up…');
+    wrap.append(message('you', 'You asked', question).box, reply.box);
+    if (data) showAnswer(reply, data);
+    return { wrap, reply };
+  }
+
+  function saveChat(question, data) {
+    if (!HAS_DB) return;
+    const row = {
+      rulebook: RULEBOOK,
+      question: question.slice(0, 500),
+      response: String(data.response).slice(0, 4000),
+      citation: data.citation && data.citation.length ? data.citation : null,
+      reasoning: data.reasoning ? String(data.reasoning).slice(0, 2000) : null,
+      route: ['rules', 'general'].includes(data.route) ? data.route : null,
+      engine: $('engine').value === 'whoson-rules-agentic' ? 'agentic' : 'keyword',
+    };
+    // Never blocks or breaks the chat: a failed save is only logged.
+    db('chat_messages', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(row) })
+      .catch((error) => console.warn('Chat not saved:', error.message));
   }
 
   $('ask').addEventListener('submit', async (event) => {
     event.preventDefault();
-    const message = $('question').value.trim();
-    if (!message) return;
-    const url = BASE + ($('testMode').checked ? '/webhook-test/' : '/webhook/') + 'whoson-rules';
+    const question = $('question').value.trim();
+    if (!question) return;
+    const url = BASE + ($('testMode').checked ? '/webhook-test/' : '/webhook/') + $('engine').value;
     $('send').disabled = true;
-    $('chat').replaceChildren();
-    const reply = add('answer', 'WhosOn', 'Looking it up…');
-    add('you', 'You asked', message);
-    $('chat').append(reply.box);
+    const live = pair(question);
+    $('chat').prepend(live.wrap);
     try {
       const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message }),
+        body: JSON.stringify({ message: question }),
       });
-      if (!response.ok) throw new Error('n8n answered ' + response.status);
+      if (!response.ok) {
+        // Rules 4 explains some failures in { error }, e.g. when the rulebook is not loaded. Never saved as a chat.
+        const detail = await response.json().then((body) => body && body.error, () => '');
+        throw new Error(detail || 'n8n answered ' + response.status);
+      }
       const data = await response.json();
       if (typeof data.response !== 'string' || !Array.isArray(data.citation)) throw new Error('The answer was not in the expected shape');
-      reply.body.textContent = data.response;
-      for (const text of data.citation) {
-        const cite = document.createElement('p');
-        cite.className = 'cite';
-        cite.textContent = text;
-        reply.box.append(cite);
-      }
-      if (data.reasoning) {
-        const why = document.createElement('p');
-        why.className = 'why';
-        why.textContent = data.reasoning;
-        reply.box.append(why);
-      }
+      showAnswer(live.reply, data);
+      saveChat(question, data);
     } catch (error) {
-      reply.body.textContent = 'No answer (' + error.message + '). In test mode, click "Execute workflow" in n8n, then send again.';
+      live.reply.body.textContent = 'No answer (' + error.message + '). In test mode, click "Execute workflow" in n8n, then send again.';
     }
     $('send').disabled = false;
+  });
+
+  // Chat history: saved chats grouped by rulebook, newest activity first. Refetched each time it opens.
+
+  function historyMessage(text, retry) {
+    const p = document.createElement('p');
+    p.className = 'why';
+    p.textContent = text;
+    const nodes = [p];
+    if (retry) {
+      const again = document.createElement('button');
+      again.type = 'button';
+      again.textContent = 'Try again';
+      again.addEventListener('click', retry);
+      nodes.push(again);
+    }
+    return nodes;
+  }
+
+  function historyLoading(title) {
+    const h = document.createElement('h2');
+    h.textContent = title;
+    $('history').replaceChildren(h, ...[1, 2, 3].map(() => Object.assign(document.createElement('div'), { className: 'skeleton' })));
+  }
+
+  async function showHistoryList() {
+    historyLoading('Chat history');
+    const h = document.createElement('h2');
+    h.textContent = 'Chat history';
+    try {
+      const rows = await db('chat_messages?select=rulebook,created_at&order=created_at.desc&limit=1000');
+      const groups = new Map();
+      for (const row of rows) {
+        const g = groups.get(row.rulebook) || { name: row.rulebook, count: 0, last: row.created_at };
+        g.count += 1;
+        groups.set(row.rulebook, g);
+      }
+      if (!groups.size) return $('history').replaceChildren(h, ...historyMessage('No chat history yet.'));
+      const items = [...groups.values()].sort((a, b) => b.last.localeCompare(a.last)).map((g) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'topic';
+        const name = document.createElement('b');
+        name.textContent = g.name;
+        const meta = document.createElement('span');
+        meta.textContent = g.count + (g.count === 1 ? ' question' : ' questions') + ', last ' + new Date(g.last).toLocaleString();
+        button.append(name, meta);
+        button.addEventListener('click', () => showConversation(g.name));
+        return button;
+      });
+      $('history').replaceChildren(h, ...items);
+    } catch (error) {
+      $('history').replaceChildren(h, ...historyMessage('Chat history could not be loaded right now.', showHistoryList));
+    }
+  }
+
+  async function loadConversation(name, limit) {
+    const rows = await db('chat_messages?select=question,response,citation,reasoning,created_at&rulebook=eq.' + encodeURIComponent(name) + '&order=created_at.desc&limit=' + limit);
+    return rows.reverse();
+  }
+
+  async function showConversation(name) {
+    historyLoading(name);
+    const h = document.createElement('h2');
+    h.textContent = name;
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.textContent = '← All chats';
+    back.addEventListener('click', showHistoryList);
+    try {
+      const rows = await loadConversation(name, 200);
+      const pairs = rows.map((r) => pair(r.question, r).wrap);
+      $('history').replaceChildren(back, h, ...(pairs.length ? pairs : historyMessage('No chat history yet.')));
+    } catch (error) {
+      $('history').replaceChildren(back, h, ...historyMessage('This conversation could not be loaded right now.', () => showConversation(name)));
+    }
+  }
+
+  $('openHistory').addEventListener('click', () => {
+    const open = $('history').hidden;
+    $('history').hidden = !open;
+    $('openHistory').setAttribute('aria-expanded', String(open));
+    $('openHistory').textContent = open ? 'Hide history' : 'Chat history';
+    if (open) showHistoryList();
+  });
+
+  // Earlier questions about this rulebook come back after a reload (newest first, below the new ones).
+  async function loadEarlier() {
+    if (!HAS_DB) return;
+    try {
+      const rows = await loadConversation(RULEBOOK, 20);
+      if (!rows.length) return;
+      const label = document.createElement('p');
+      label.className = 'earlier';
+      label.textContent = 'Earlier questions';
+      $('chat').append(label, ...rows.reverse().map((r) => pair(r.question, r).wrap));
+    } catch (error) {
+      console.warn('Earlier chats not loaded:', error.message);
+    }
+  }
+  loadEarlier();
+
+  // Feedback form: saved to the Supabase table feedback (anyone can add, nobody can read through the API).
+  async function saveFeedback(entry) {
+    await db('feedback', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify(entry) });
+  }
+
+  let sendingFeedback = false;
+
+  function showError(fieldId, errId, text) {
+    const err = $(errId);
+    err.textContent = text || '';
+    err.hidden = !text;
+    $(fieldId).setAttribute('aria-invalid', text ? 'true' : 'false');
+  }
+
+  function showStatus(kind, text) {
+    const status = $('fbStatus');
+    status.className = 'status ' + kind;
+    status.textContent = text || '';
+    status.hidden = !text;
+  }
+
+  function checkFeedback() {
+    const picked = document.querySelector('input[name=rating]:checked');
+    const rating = picked ? Number(picked.value) : null;
+    const feedback = $('fbText').value.trim();
+    const name = $('fbName').value.trim();
+    const email = $('fbEmail').value.trim();
+    const problems = {
+      rating: Number.isInteger(rating) && rating >= 1 && rating <= 5 ? '' : 'Pick a rating from 1 to 5.',
+      feedback: feedback ? '' : 'Write a few words of feedback.',
+      email: !email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? '' : 'That email address doesn\'t look right.',
+    };
+    showError('rating', 'ratingErr', problems.rating);
+    showError('fbText', 'fbTextErr', problems.feedback);
+    showError('fbEmail', 'fbEmailErr', problems.email);
+    const ok = !problems.rating && !problems.feedback && !problems.email;
+    return ok ? { rating, feedback, name: name || null, email: email || null } : null;
+  }
+
+  function resetFeedback() {
+    $('feedbackForm').reset();
+    for (const [field, err] of [['rating', 'ratingErr'], ['fbText', 'fbTextErr'], ['fbEmail', 'fbEmailErr']]) showError(field, err, '');
+    showStatus('', '');
+    $('sendFeedback').hidden = false;
+    $('sendFeedback').disabled = false;
+    $('sendFeedback').textContent = 'Send feedback';
+  }
+
+  $('openFeedback').addEventListener('click', () => {
+    if (!sendingFeedback) resetFeedback();
+    $('feedback').showModal();
+  });
+  $('closeFeedback').addEventListener('click', () => $('feedback').close());
+
+  $('feedbackForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (sendingFeedback) return;
+    showStatus('', '');
+    const entry = checkFeedback();
+    if (!entry) {
+      const firstBad = document.querySelector('#feedbackForm [aria-invalid=true]');
+      if (firstBad) (firstBad.id === 'rating' ? firstBad.querySelector('input') : firstBad).focus();
+      return;
+    }
+    sendingFeedback = true;
+    $('sendFeedback').disabled = true;
+    $('sendFeedback').textContent = 'Sending…';
+    try {
+      await saveFeedback(entry);
+      showStatus('ok', 'Thanks! Your feedback was sent.');
+      $('sendFeedback').hidden = true;
+    } catch (error) {
+      showStatus('bad', 'Your feedback could not be sent. Please try again, or email tenniscaptainagent@gmail.com.');
+      $('sendFeedback').disabled = false;
+      $('sendFeedback').textContent = 'Send feedback';
+    }
+    sendingFeedback = false;
+  });
+
+  // Download Responses: the most recent saved chats from chat_messages, exported as config.json (oldest first).
+  // Reads with the publishable key only, like the rest of the page. id and created_at are never exported.
+  const PAGE = 1000; // Supabase returns at most 1000 rows per request
+  let savedCount = 0;
+  let downloading = false;
+
+  function dlStatus(kind, text) {
+    const status = $('dlStatus');
+    status.className = 'status ' + kind;
+    status.textContent = text || '';
+    status.hidden = !text;
+  }
+
+  async function countSaved() {
+    if (!HAS_DB) throw new Error('Supabase is not set up (no config.js)');
+    const response = await fetch(CONFIG.SUPABASE_URL + '/rest/v1/chat_messages?select=question&limit=1', {
+      headers: { apikey: CONFIG.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + CONFIG.SUPABASE_ANON_KEY, Prefer: 'count=exact' },
+    });
+    if (!response.ok) throw new Error('Supabase answered ' + response.status);
+    const total = Number(String(response.headers.get('Content-Range') || '').split('/')[1]);
+    if (!Number.isInteger(total)) throw new Error('Supabase did not say how many rows there are');
+    return total;
+  }
+
+  // Newest first from Supabase, then reversed so the file reads in the order the questions were asked.
+  async function fetchRecent(howMany) {
+    const rows = [];
+    while (rows.length < howMany) {
+      const take = Math.min(PAGE, howMany - rows.length);
+      const page = await db('chat_messages?select=question,response,citation,reasoning&order=created_at.desc,id.desc&limit=' + take + '&offset=' + rows.length);
+      rows.push(...page);
+      if (page.length < take) break;
+    }
+    return rows.reverse().map((r) => ({
+      question: r.question,
+      response: r.response,
+      citation: Array.isArray(r.citation) ? r.citation : [],
+      reasoning: r.reasoning === undefined ? null : r.reasoning,
+    }));
+  }
+
+  function saveFile(name, text) {
+    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function openDownload() {
+    dlStatus('', '');
+    $('dlChoices').disabled = true;
+    $('startDownload').disabled = true;
+    $('startDownload').textContent = 'Download config.json';
+    $('dlCount').textContent = 'Counting saved responses…';
+    for (const input of document.querySelectorAll('input[name=howMany]')) { input.checked = false; input.disabled = false; }
+    $('download').showModal();
+    try {
+      savedCount = await countSaved();
+    } catch (error) {
+      $('dlCount').textContent = '';
+      dlStatus('bad', 'Saved responses could not be loaded right now (' + error.message + '). Nothing was downloaded. Please try again.');
+      return;
+    }
+    if (!savedCount) {
+      $('dlCount').textContent = 'There are no saved responses yet.';
+      dlStatus('bad', 'Ask a question first. Its answer is saved automatically and can then be downloaded.');
+      for (const input of document.querySelectorAll('input[name=howMany]')) input.disabled = true;
+      return;
+    }
+    $('dlCount').textContent = savedCount + (savedCount === 1 ? ' saved response.' : ' saved responses.');
+    let first = null;
+    for (const input of document.querySelectorAll('input[name=howMany]')) {
+      input.disabled = input.value !== 'all' && Number(input.value) > savedCount;
+      if (!input.disabled && !first) first = input;
+    }
+    first.checked = true;
+    $('dlChoices').disabled = false;
+    $('startDownload').disabled = false;
+  }
+
+  $('openDownload').addEventListener('click', openDownload);
+  $('closeDownload').addEventListener('click', () => $('download').close());
+
+  $('downloadForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (downloading) return;
+    const picked = document.querySelector('input[name=howMany]:checked');
+    if (!picked || picked.disabled) return;
+    const howMany = picked.value === 'all' ? savedCount : Number(picked.value);
+    downloading = true;
+    dlStatus('', '');
+    $('startDownload').disabled = true;
+    $('startDownload').textContent = 'Downloading…';
+    try {
+      const rows = await fetchRecent(howMany);
+      if (!rows.length) {
+        dlStatus('bad', 'There are no saved responses to download.');
+      } else {
+        saveFile('config.json', JSON.stringify(rows, null, 2) + '\n');
+        dlStatus('ok', 'Downloaded ' + rows.length + (rows.length === 1 ? ' response' : ' responses') + ' as config.json, oldest first.');
+      }
+    } catch (error) {
+      dlStatus('bad', 'The responses could not be downloaded (' + error.message + '). No file was saved. Please try again.');
+    }
+    $('startDownload').disabled = false;
+    $('startDownload').textContent = 'Download config.json';
+    downloading = false;
   });
 </script>
 </body>
