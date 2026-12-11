@@ -52,7 +52,7 @@
     <p>WhosOn is being built to ask every player for you, read their replies however they write them, and hand you one clear list: who is in, who is out and who needs a nudge.</p>
     <p id="note" hidden></p>
     <p data-only="alta"><a href="demo.html" style="color:#d7ef3f; font-weight:700">▶ See how it works, step by step</a></p>
-    <form class="signup" novalidate>
+    <form class="signup" method="post" novalidate>
       <input type="email" name="email" autocomplete="email" placeholder="you@example.com" aria-label="Email address" required>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button type="submit">Join the beta</button>
@@ -89,7 +89,7 @@
 
   <section class="join">
     <h2>Try it with your team</h2>
-    <form class="signup" novalidate>
+    <form class="signup" method="post" novalidate>
       <input type="email" name="email" autocomplete="email" placeholder="you@example.com" aria-label="Email address" required>
       <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button type="submit">Join the beta</button>
@@ -109,7 +109,7 @@
     custom: { tag: '🏓 Custom league and pickleball waitlist', note: 'Custom leagues, including pickleball, are not built yet. Join to hear when they are ready and to tell us how your league works.' },
   };
   const asked = new URLSearchParams(location.search).get('league');
-  const league = Object.hasOwn(LEAGUES, asked) ? asked : 'alta';
+  const league = Object.prototype.hasOwnProperty.call(LEAGUES, asked) ? asked : 'alta';
   document.getElementById('tag').textContent = LEAGUES[league].tag;
   document.getElementById('note').textContent = LEAGUES[league].note;
   document.getElementById('note').hidden = !LEAGUES[league].note;

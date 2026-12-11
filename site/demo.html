@@ -40,7 +40,6 @@
   .row { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-bottom:1px solid #e4e9e0; }
   .chip { border-radius:99px; padding:1px 11px; font-size:13px; font-weight:700; white-space:nowrap; align-self:center; }
   .in { background:#d9f2e1; } .out { background:#fbe0dc; } .if { background:#fff0c2; } .ask { background:#e2e8fb; }
-  .btn { display:inline-block; background:var(--ball); border-radius:10px; padding:7px 16px; font-weight:700; margin-right:8px; }
   .controls { display:flex; justify-content:center; gap:10px; margin:16px 0; }
   .controls button { font:inherit; font-weight:700; border:2px solid var(--accent); background:var(--card); color:var(--accent); border-radius:10px; padding:9px 18px; cursor:pointer; }
   .controls .play { background:var(--ball); border-color:var(--ball); color:var(--ink); }
@@ -121,9 +120,9 @@
     { when: 'Late drop-out', title: 'A player emails that they are out', from: 'players', to: 'agent', env: '⚠️ I can’t make it',
       what: 'The player tells WhosOn, not you. WhosOn asks available players who are not in the lineup, and copies you.',
       subject: 'Can you sub Sunday?', route: 'WhosOn → available players, you copied', body: '<p>Pat: “So sorry, I’m sick. I can’t play.”</p><p>WhosOn: “A spot opened on line 3. <b>Reply yes or no.</b>”</p>' },
-    { when: 'As sub replies arrive', title: 'You pick the substitute', from: 'agent', to: 'captain', env: '🙋 Who can sub',
-      what: 'The Yes button opens a ready-written email; press Send. The sub is confirmed and the others are told the spot is filled. Update ALTA too.',
-      subject: 'Sub replies for line 3', route: 'WhosOn → you', body: row('Susan: “yes I can!”', 'Can play', 'in') + '<p style="margin-top:10px">Replace Pat with Susan and notify the others?</p><span class="btn">Yes</span><span class="btn" style="background:#eceee9">No</span>' },
+    { when: 'As sub replies arrive', title: 'The first yes gets the spot', from: 'agent', to: 'captain', env: '🙋 Sub found',
+      what: 'The first player to reply with a clear yes is confirmed. The others are told the spot is filled, and you get one email saying who is in. Nothing to approve. Just update ALTA.',
+      subject: 'Done: Susan replaces Pat on line 3', route: 'WhosOn → you', body: row('Susan: “yes I can!”', 'Confirmed', 'in') + row('Dina: “I could play”', 'Told it is filled', 'out') + '<p style="margin-top:10px"><b>Your move:</b> swap Pat for Susan on the ALTA site.</p>' },
     { when: 'After the match', title: 'Send the scorecard', from: 'captain', to: 'agent', env: '📷 Scorecard photo',
       what: 'Email a photo of the signed card or a screenshot of the ALTA page. This is how WhosOn learns who played where.',
       subject: 'Our scorecard', route: 'You → WhosOn', body: '<p>📎 scorecard.jpg</p><p>WhosOn replies with what it read, line by line.</p>' },
